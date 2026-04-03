@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>English Game</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#6366f1;--accent2:#818cf8;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--radius:12px;--shadow:0 4px 24px rgba(0,0,0,.3)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;border:none;font-family:inherit;font-size:inherit}
+input{font-family:inherit;font-size:inherit}
+.hidden{display:none!important}
+
+/* AUTH */
+#authScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%)}
+.auth-box{background:var(--card);border-radius:20px;padding:40px 32px;width:100%;max-width:400px;box-shadow:var(--shadow)}
+.auth-box h1{text-align:center;font-size:28px;margin-bottom:8px;background:linear-gradient(135deg,var(--accent2),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-box p{text-align:center;color:var(--text2);margin-bottom:28px;font-size:14px}
+.auth-box input{width:100%;padding:14px 16px;border-radius:var(--radius);border:2px solid var(--card2);background:var(--bg);color:var(--text);margin-bottom:12px;font-size:15px;outline:none;transition:.2s}
+.auth-box input:focus{border-color:var(--accent)}
+.auth-btn{width:100%;padding:14px;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent),#7c3aed);color:#fff;font-size:16px;font-weight:600;margin-top:8px;transition:.2s}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(99,102,241,.4)}
+.auth-toggle{text-align:center;margin-top:16px;color:var(--text2);font-size:14px}
+.auth-toggle span{color:var(--accent2);cursor:pointer;font-weight:600}
+.auth-error{color:var(--red);font-size:13px;text-align:center;margin-top:8px;min-height:20px}
+
+/* MAIN APP */
+#appScreen{display:none;min-height:100vh;padding-bottom:72px}
+.top-bar{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.9);backdrop-filter:blur(12px);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--card2)}
+.top-bar h2{font-size:18px;background:linear-gradient(135deg,var(--accent2),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-bar .user-info{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2)}
+.top-bar .score-badge{background:linear-gradient(135deg,var(--accent),#7c3aed);color:#fff;padding:4px 12px;border-radius:20px;font-weight:600;font-size:13px}
+.streak-badge{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;padding:4px 12px;border-radius:20px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.streak-popup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .3s}
+.streak-popup-box{background:var(--card);border-radius:20px;padding:40px 32px;text-align:center;max-width:360px;width:100%;animation:popIn .4s}
+.streak-popup-box .fire{font-size:64px;display:block;margin-bottom:12px}
+.streak-popup-box h2{font-size:24px;margin-bottom:4px}
+.streak-popup-box .streak-num{font-size:48px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin:8px 0}
+.streak-popup-box p{color:var(--text2);font-size:14px;margin-bottom:20px}
+.streak-popup-box button{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;padding:12px 32px;border-radius:var(--radius);font-size:16px;font-weight:600;border:none;cursor:pointer}
+.streak-bar{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:16px}
+.streak-bar .fire-icon{font-size:32px}
+.streak-bar .streak-info h4{font-size:14px;margin-bottom:2px}
+.streak-bar .streak-info p{font-size:12px;color:var(--text2)}
+.streak-days{display:flex;gap:6px;margin-left:auto}
+.streak-dot{width:28px;height:28px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);font-weight:600}
+.streak-dot.active{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff}
+.streak-dot.today{box-shadow:0 0 0 2px var(--orange)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.logout-btn{background:var(--card2);color:var(--text2);padding:6px 12px;border-radius:8px;font-size:12px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(30,41,59,.95);backdrop-filter:blur(12px);display:flex;justify-content:space-around;padding:8px 4px;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--card2);z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:10px;background:none;color:var(--text3);font-size:10px;font-weight:500;transition:.2s;min-width:52px}
+.nav-item.active{color:var(--accent2);background:rgba(99,102,241,.1)}
+.nav-item svg{width:22px;height:22px}
+
+/* CONTENT */
+.page{display:none;padding:20px;max-width:800px;margin:0 auto}
+.page.active{display:block}
+.page-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.page-sub{color:var(--text2);font-size:14px;margin-bottom:20px}
+
+/* CARDS */
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.module-card{background:var(--card);border-radius:var(--radius);padding:20px 16px;cursor:pointer;transition:.2s;border:2px solid transparent;position:relative;overflow:hidden}
+.module-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.module-card .emoji{font-size:28px;margin-bottom:8px;display:block}
+.module-card h3{font-size:15px;margin-bottom:4px}
+.module-card p{font-size:12px;color:var(--text2)}
+.module-card .progress-bar{position:absolute;bottom:0;left:0;height:3px;background:var(--accent);transition:.3s}
+
+/* TOPIC LIST */
+.topic-list{display:flex;flex-direction:column;gap:8px}
+.topic-item{background:var(--card);border-radius:var(--radius);padding:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.2s;border:2px solid transparent}
+.topic-item:hover{border-color:var(--accent)}
+.topic-item h4{font-size:15px}
+.topic-item p{font-size:12px;color:var(--text2);margin-top:2px}
+.topic-item .arrow{color:var(--text3);font-size:18px}
+
+/* DETAIL VIEW */
+#detailView{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:200;overflow-y:auto}
+.detail-header{position:sticky;top:0;background:rgba(15,23,42,.95);backdrop-filter:blur(12px);padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--card2);z-index:10}
+.back-btn{background:var(--card2);color:var(--text);padding:8px 12px;border-radius:8px;font-size:14px}
+.detail-content{padding:20px;max-width:800px;margin:0 auto}
+.detail-content h2{font-size:24px;margin-bottom:4px}
+.detail-content .badge{display:inline-block;background:var(--accent);color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;margin-top:24px;margin-bottom:10px;color:var(--accent2);display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:4px;height:18px;background:var(--accent);border-radius:4px}
+.info-box{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.info-box p{font-size:14px;line-height:1.6;color:var(--text2)}
+.example-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.example-list li{background:var(--card);border-radius:8px;padding:12px 14px;font-size:14px;border-left:3px solid var(--accent)}
+.example-list li.wrong{border-left-color:var(--red);text-decoration:line-through;opacity:.7}
+.example-list li.correct{border-left-color:var(--green)}
+.grammar-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+.grammar-table th{background:var(--accent);color:#fff;padding:10px 8px;text-align:left;font-weight:600}
+.grammar-table td{background:var(--card);padding:10px 8px;border-bottom:1px solid var(--bg)}
+.grammar-table tr:hover td{background:var(--card2)}
+
+/* SEARCH */
+.search-box{position:relative;margin-bottom:20px}
+.search-box input{width:100%;padding:14px 16px 14px 44px;border-radius:var(--radius);border:2px solid var(--card2);background:var(--card);color:var(--text);font-size:15px;outline:none;transition:.2s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);width:20px;height:20px}
+.search-results{display:flex;flex-direction:column;gap:8px}
+
+/* QUESTIONS */
+.question-category{margin-bottom:20px}
+.question-category h3{font-size:16px;margin-bottom:10px;color:var(--accent2)}
+.question-list{display:flex;flex-wrap:wrap;gap:8px}
+.question-chip{background:var(--card);border:2px solid var(--card2);border-radius:20px;padding:8px 16px;font-size:13px;color:var(--text);cursor:pointer;transition:.2s}
+.question-chip:hover{border-color:var(--accent);background:rgba(99,102,241,.1)}
+
+/* COMPARE */
+.compare-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;cursor:pointer;transition:.2s;border:2px solid transparent}
+.compare-card:hover{border-color:var(--accent)}
+.compare-card h4{font-size:15px;margin-bottom:4px}
+.compare-card p{font-size:13px;color:var(--text2)}
+.compare-detail{display:flex;flex-direction:column;gap:16px}
+.compare-col{background:var(--card);border-radius:var(--radius);padding:16px;flex:1}
+.compare-col h4{color:var(--accent2);margin-bottom:8px}
+.vs-badge{text-align:center;font-size:20px;font-weight:700;color:var(--orange);margin:8px 0}
+
+/* GAME */
+.game-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.game-mode-card{background:var(--card);border-radius:var(--radius);padding:20px 16px;text-align:center;cursor:pointer;transition:.2s;border:2px solid transparent}
+.game-mode-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.game-mode-card .emoji{font-size:32px;display:block;margin-bottom:8px}
+.game-mode-card h4{font-size:14px}
+#gameArea{display:none}
+.game-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.game-header .q-counter{color:var(--text2);font-size:14px}
+.game-header .game-score{color:var(--green);font-weight:700}
+.game-question{background:var(--card);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.game-question h3{font-size:18px;margin-bottom:8px}
+.game-question p{font-size:15px;color:var(--text2);line-height:1.6}
+.game-question .highlight{color:var(--orange);font-weight:700;font-size:20px}
+.options-grid{display:flex;flex-direction:column;gap:10px}
+.option-btn{background:var(--card);border:2px solid var(--card2);border-radius:var(--radius);padding:14px 18px;font-size:15px;color:var(--text);text-align:left;transition:.2s}
+.option-btn:hover:not(.disabled){border-color:var(--accent);background:rgba(99,102,241,.05)}
+.option-btn.selected{border-color:var(--accent);background:rgba(99,102,241,.15)}
+.option-btn.correct{border-color:var(--green);background:rgba(34,197,94,.1);color:var(--green)}
+.option-btn.wrong{border-color:var(--red);background:rgba(239,68,68,.1);color:var(--red)}
+.option-btn.disabled{pointer-events:none;opacity:.8}
+.game-feedback{background:var(--card);border-radius:var(--radius);padding:16px;margin-top:12px;font-size:14px;line-height:1.6}
+.game-feedback.correct-fb{border-left:4px solid var(--green)}
+.game-feedback.wrong-fb{border-left:4px solid var(--red)}
+.next-btn{width:100%;padding:14px;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent),#7c3aed);color:#fff;font-size:16px;font-weight:600;margin-top:16px;transition:.2s}
+.next-btn:hover{transform:translateY(-1px)}
+.game-result{text-align:center;padding:40px 20px}
+.game-result .big-emoji{font-size:64px;display:block;margin-bottom:16px}
+.game-result h2{font-size:24px;margin-bottom:8px}
+.game-result p{color:var(--text2);margin-bottom:24px}
+.reorder-area{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:2px dashed var(--card2)}
+.word-chip{background:var(--accent);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;cursor:pointer;transition:.2s;user-select:none}
+.word-chip:hover{transform:scale(1.05)}
+.word-chip.in-answer{background:var(--card2)}
+.confirm-btn{width:100%;padding:14px;border-radius:var(--radius);background:var(--green);color:#fff;font-size:16px;font-weight:600;margin-top:12px}
+
+/* REVIEW */
+.review-empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.review-empty .big-emoji{font-size:48px;display:block;margin-bottom:12px}
+.review-item{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:10px;border-left:4px solid var(--red)}
+.review-item h4{font-size:14px;margin-bottom:4px}
+.review-item p{font-size:13px;color:var(--text2)}
+.review-item .correct-answer{color:var(--green);font-weight:600}
+.clear-btn{background:var(--card2);color:var(--text2);padding:10px 20px;border-radius:var(--radius);font-size:14px;margin-top:16px}
+
+/* LOADING */
+.loader{display:inline-block;width:20px;height:20px;border:3px solid var(--card2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:480px){
+  .module-grid{grid-template-columns:repeat(2,1fr)}
+  .game-modes{grid-template-columns:repeat(2,1fr)}
+  .auth-box{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+<div class="auth-box">
+  <h1>🎮 English Game</h1>
+  <p id="authSubtitle">Aprenda inglês de forma simples e divertida</p>
+  <input type="email" id="emailInput" placeholder="Seu e-mail">
+  <input type="password" id="passInput" placeholder="Sua senha">
+  <input type="text" id="nameInput" placeholder="Seu nome" class="hidden">
+  <button class="auth-btn" id="authBtn" onclick="handleAuth()">Entrar</button>
+  <div class="auth-toggle" id="authToggle">
+    Não tem conta? <span onclick="toggleAuthMode()">Criar conta</span>
+  </div>
+  <div class="auth-error" id="authError"></div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen">
+<div class="top-bar">
+  <h2>🎮 English Game</h2>
+  <div class="user-info">
+    <span class="streak-badge" id="streakBadge">🔥 0</span>
+    <span class="score-badge" id="totalScore">⭐ 0</span>
+    <button class="logout-btn" onclick="logout()">Sair</button>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="page active" id="pageLearn">
+  <h1 class="page-title">Aprender</h1>
+  <p class="page-sub">Escolha um módulo para estudar</p>
+  <div class="streak-bar" id="streakBar"></div>
+  <div class="module-grid" id="moduleGrid"></div>
+  <div id="topicListArea" class="hidden" style="margin-top:20px">
+    <button class="back-btn" onclick="showModules()" style="margin-bottom:16px">← Voltar</button>
+    <h2 id="moduleTitle" style="margin-bottom:16px"></h2>
+    <div class="topic-list" id="topicList"></div>
+  </div>
+</div>
+
+<div class="page" id="pageSearch">
+  <h1 class="page-title">Pesquisar</h1>
+  <p class="page-sub">Busque qualquer palavra ou dúvida</p>
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Ex: when, does, on..." oninput="handleSearch()">
+  </div>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<div class="page" id="pageQuestions">
+  <h1 class="page-title">Perguntas Prontas</h1>
+  <p class="page-sub">Toque em uma pergunta para ver a resposta</p>
+  <div id="questionsContainer"></div>
+</div>
+
+<div class="page" id="pageCompare">
+  <h1 class="page-title">Comparar</h1>
+  <p class="page-sub">Entenda as diferenças entre palavras parecidas</p>
+  <div id="compareList"></div>
+</div>
+
+<div class="page" id="pagePlay">
+  <h1 class="page-title">Jogar</h1>
+  <p class="page-sub">Pratique com exercícios</p>
+  <div id="gameModes" class="game-modes"></div>
+  <div id="gameArea"></div>
+</div>
+
+<div class="page" id="pageReview">
+  <h1 class="page-title">Revisar Erros</h1>
+  <p class="page-sub">Aprenda com seus erros</p>
+  <div id="reviewContainer"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('Learn')" data-page="Learn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+    Aprender
+  </button>
+  <button class="nav-item" onclick="showPage('Search')" data-page="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Pesquisar
+  </button>
+  <button class="nav-item" onclick="showPage('Questions')" data-page="Questions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+    Perguntas
+  </button>
+  <button class="nav-item" onclick="showPage('Compare')" data-page="Compare">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 00-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>
+    Comparar
+  </button>
+  <button class="nav-item" onclick="showPage('Play')" data-page="Play">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+    Jogar
+  </button>
+  <button class="nav-item" onclick="showPage('Review')" data-page="Review">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+    Revisar
+  </button>
+</nav>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="detailView">
+  <div class="detail-header">
+    <button class="back-btn" onclick="closeDetail()">← Voltar</button>
+    <h3 id="detailTitle"></h3>
+  </div>
+  <div class="detail-content" id="detailContent"></div>
+</div>
+
+<div id="streakPopup" class="streak-popup hidden" onclick="closeStreakPopup(event)">
+  <div class="streak-popup-box">
+    <span class="fire">🔥</span>
+    <h2 id="streakPopupTitle">Streak!</h2>
+    <span class="streak-num" id="streakPopupNum">0</span>
+    <p id="streakPopupMsg">dias consecutivos estudando!</p>
+    <button onclick="closeStreakPopup()">Continuar</button>
+  </div>
+</div>
+
+<script>
+// ==================== FIREBASE CONFIG ====================
+const FB_KEY="AIzaSyCx8gqjuzs_lRXiKI9-WqxmtdwUebY3yLQ";
+const FB_DB="https://game-english-755b4-default-rtdb.firebaseio.com";
+let currentUser=null;
+let userData={profile:{name:"",email:""},stats:{score:0,streak:0,lastActiveDate:"",bestStreak:0},progress:{},errors:{}};
+
+async function fbAuth(email,pass,isSignUp){
+  const ep=isSignUp?"signUp":"signInWithPassword";
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${ep}?key=${FB_KEY}`,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email,password:pass,returnSecureToken:true})
+  });
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  return d;
+}
+
+async function fbGet(path,token){
+  const r=await fetch(`${FB_DB}/${path}.json?auth=${token}`);
+  return r.json();
+}
+
+async function fbSet(path,data,token){
+  await fetch(`${FB_DB}/${path}.json?auth=${token}`,{
+    method:"PUT",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  });
+}
+
+async function fbPatch(path,data,token){
+  await fetch(`${FB_DB}/${path}.json?auth=${token}`,{
+    method:"PATCH",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  });
+}
+
+function uid(){return currentUser?currentUser.localId:null}
+
+async function saveProfile(){
+  if(!uid())return;
+  try{await fbSet(`users/${uid()}/profile`,userData.profile,currentUser.idToken)}catch(e){console.log("save err",e)}
+}
+
+async function saveStats(){
+  if(!uid())return;
+  try{await fbSet(`users/${uid()}/stats`,userData.stats,currentUser.idToken)}catch(e){console.log("save err",e)}
+}
+
+async function saveItemProgress(word){
+  if(!uid())return;
+  try{await fbSet(`users/${uid()}/progress/${word}`,true,currentUser.idToken)}catch(e){console.log("save err",e)}
+}
+
+async function saveError(errorObj){
+  if(!uid())return;
+  try{
+    const key=Date.now().toString();
+    await fbSet(`users/${uid()}/errors/${key}`,errorObj,currentUser.idToken);
+  }catch(e){console.log("save err",e)}
+}
+
+async function clearAllErrors(){
+  if(!uid())return;
+  try{await fbSet(`users/${uid()}/errors`,null,currentUser.idToken)}catch(e){console.log("save err",e)}
+}
+
+async function loadUserData(){
+  if(!uid())return;
+  try{
+    const data=await fbGet(`users/${uid()}`,currentUser.idToken);
+    if(data){
+      userData.profile=data.profile||userData.profile;
+      userData.stats=data.stats||userData.stats;
+      userData.progress=data.progress||{};
+      userData.errors=data.errors||{};
+    }
+  }catch(e){console.log("load err",e)}
+}
+
+// ==================== STREAK LOGIC ====================
+function getToday(){return new Date().toISOString().split("T")[0]}
+
+function checkStreak(){
+  const today=getToday();
+  const last=userData.stats.lastActiveDate||"";
+  if(last===today)return; // already checked today
+  
+  if(!last){
+    // first time ever
+    userData.stats.streak=1;
+    userData.stats.lastActiveDate=today;
+    userData.stats.bestStreak=1;
+    saveStats();
+    showStreakPopup(1,"welcome");
+    return;
+  }
+  
+  const lastDate=new Date(last+"T00:00:00");
+  const todayDate=new Date(today+"T00:00:00");
+  const diffMs=todayDate-lastDate;
+  const diffDays=Math.round(diffMs/(1000*60*60*24));
+  
+  if(diffDays===1){
+    // consecutive day!
+    userData.stats.streak=(userData.stats.streak||0)+1;
+    userData.stats.lastActiveDate=today;
+    if(userData.stats.streak>(userData.stats.bestStreak||0)){
+      userData.stats.bestStreak=userData.stats.streak;
+    }
+    saveStats();
+    showStreakPopup(userData.stats.streak,"streak");
+  }else if(diffDays>1){
+    // streak broken
+    const oldStreak=userData.stats.streak||0;
+    userData.stats.streak=1;
+    userData.stats.lastActiveDate=today;
+    saveStats();
+    if(oldStreak>1){
+      showStreakPopup(1,"lost");
+    }else{
+      showStreakPopup(1,"new");
+    }
+  }
+}
+
+function showStreakPopup(num,type){
+  const popup=document.getElementById("streakPopup");
+  const title=document.getElementById("streakPopupTitle");
+  const numEl=document.getElementById("streakPopupNum");
+  const msg=document.getElementById("streakPopupMsg");
+  
+  numEl.textContent=num;
+  
+  if(type==="welcome"){
+    title.textContent="Bem-vindo! 🎉";
+    msg.textContent="Seu primeiro dia de estudo começa agora!";
+  }else if(type==="streak"){
+    if(num>=7) title.textContent="Incrível! 🏆";
+    else if(num>=3) title.textContent="Mandando bem! 💪";
+    else title.textContent="Streak! 🔥";
+    msg.textContent=num===2?"2 dias seguidos! Continue assim!"
+      :num>=30?num+" dias! Você é uma lenda!"
+      :num>=7?num+" dias seguidos! Impressionante!"
+      :num+" dias consecutivos estudando!";
+  }else if(type==="lost"){
+    title.textContent="Novo começo! 💪";
+    msg.textContent="Seu streak zerou, mas hoje é um novo dia!";
+  }else{
+    title.textContent="Vamos lá! 🔥";
+    msg.textContent="Mais um dia de aprendizado!";
+  }
+  
+  popup.classList.remove("hidden");
+}
+
+function closeStreakPopup(e){
+  if(e&&e.target&&e.target.closest&&e.target.closest(".streak-popup-box")&&!e.target.closest("button"))return;
+  document.getElementById("streakPopup").classList.add("hidden");
+}
+
+function renderStreakBar(){
+  const bar=document.getElementById("streakBar");
+  const streak=userData.stats.streak||0;
+  const best=userData.stats.bestStreak||0;
+  const today=new Date();
+  const dayNames=["D","S","T","Q","Q","S","S"];
+  
+  let dotsHtml="";
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);
+    d.setDate(d.getDate()-i);
+    const dayStr=d.toISOString().split("T")[0];
+    const isToday=i===0;
+    const isActive=i<streak&&i<7;
+    const dayLabel=dayNames[d.getDay()];
+    dotsHtml+=`<div class="streak-dot${isActive?" active":""}${isToday?" today":""}">${dayLabel}</div>`;
+  }
+  
+  bar.innerHTML=`<div class="fire-icon">🔥</div>
+    <div class="streak-info">
+      <h4>${streak} dia${streak!==1?"s":""} de streak</h4>
+      <p>Recorde: ${best} dia${best!==1?"s":""}</p>
+    </div>
+    <div class="streak-days">${dotsHtml}</div>`;
+}
+
+function updateStreakBadge(){
+  document.getElementById("streakBadge").textContent="🔥 "+(userData.stats.streak||0);
+}
+
+// ==================== AUTH UI ====================
+let isSignUp=false;
+function toggleAuthMode(){
+  isSignUp=!isSignUp;
+  document.getElementById("nameInput").classList.toggle("hidden",!isSignUp);
+  document.getElementById("authBtn").textContent=isSignUp?"Criar conta":"Entrar";
+  document.getElementById("authToggle").innerHTML=isSignUp?'Já tem conta? <span onclick="toggleAuthMode()">Entrar</span>':'Não tem conta? <span onclick="toggleAuthMode()">Criar conta</span>';
+  document.getElementById("authError").textContent="";
+}
+
+async function handleAuth(){
+  const email=document.getElementById("emailInput").value.trim();
+  const pass=document.getElementById("passInput").value;
+  const errEl=document.getElementById("authError");
+  const btn=document.getElementById("authBtn");
+  if(!email||!pass){errEl.textContent="Preencha todos os campos";return}
+  btn.innerHTML='<span class="loader"></span>';btn.disabled=true;
+  try{
+    const u=await fbAuth(email,pass,isSignUp);
+    currentUser=u;
+    if(isSignUp){
+      const n=document.getElementById("nameInput").value.trim()||"Aluno";
+      userData.profile={name:n,email:email};
+      userData.stats={score:0,streak:0,lastActiveDate:"",bestStreak:0};
+      userData.progress={};
+      userData.errors={};
+      await saveProfile();await saveStats();
+    }else{
+      await loadUserData();
+    }
+    startApp();
+  }catch(e){
+    let msg=e.message;
+    if(msg.includes("EMAIL_NOT_FOUND"))msg="E-mail não encontrado";
+    else if(msg.includes("INVALID_PASSWORD")||msg.includes("INVALID_LOGIN_CREDENTIALS"))msg="Senha incorreta";
+    else if(msg.includes("EMAIL_EXISTS"))msg="E-mail já cadastrado";
+    else if(msg.includes("WEAK_PASSWORD"))msg="Senha deve ter pelo menos 6 caracteres";
+    errEl.textContent=msg;
+  }
+  btn.textContent=isSignUp?"Criar conta":"Entrar";btn.disabled=false;
+}
+
+function logout(){currentUser=null;document.getElementById("appScreen").style.display="none";document.getElementById("authScreen").style.display="flex"}
+
+// ==================== GRAMMAR DATABASE ====================
+const DB={
+modules:[
+{id:"pronouns",name:"Pronomes",emoji:"👤",items:[
+  {word:"I",cat:"pronome",def:"Eu — usado para falar de si mesmo.",when:["Para falar de você mesmo, sempre como sujeito da frase."],structure:"I + verbo",
+   aff:["I work here.","I like pizza.","I study English."],neg:["I do not work here.","I don't like pizza."],quest:["Do I need this?"],
+   tenses:{present:["I work.","I study."],past:["I worked.","I studied."],future:["I will work.","I will study."]},
+   mistakes:["Me like pizza. ❌ → I like pizza. ✅","i am happy ❌ → I am happy ✅ (sempre maiúsculo)"],related:["me","my","mine"]},
+  {word:"You",cat:"pronome",def:"Você / Vocês — usado para falar com a pessoa.",when:["Para falar diretamente com uma ou mais pessoas."],structure:"You + verbo",
+   aff:["You work here.","You speak English."],neg:["You do not work here.","You don't speak English."],quest:["Do you work here?","Do you speak English?"],
+   tenses:{present:["You work.","You study."],past:["You worked.","You studied."],future:["You will work.","You will study."]},
+   mistakes:["You works here. ❌ → You work here. ✅"],related:["your","yours"]},
+  {word:"He",cat:"pronome",def:"Ele — usado para homens e meninos.",when:["Para falar de uma pessoa do sexo masculino."],structure:"He + verbo (com -s/-es no presente)",
+   aff:["He works here.","He plays soccer."],neg:["He does not work here.","He doesn't play soccer."],quest:["Does he work here?","Does he play soccer?"],
+   tenses:{present:["He works.","He studies."],past:["He worked.","He studied."],future:["He will work.","He will study."]},
+   mistakes:["He work here. ❌ → He works here. ✅","He don't like it. ❌ → He doesn't like it. ✅"],related:["him","his"]},
+  {word:"She",cat:"pronome",def:"Ela — usado para mulheres e meninas.",when:["Para falar de uma pessoa do sexo feminino."],structure:"She + verbo (com -s/-es no presente)",
+   aff:["She works here.","She speaks English."],neg:["She does not work.","She doesn't speak English."],quest:["Does she work?","Does she speak English?"],
+   tenses:{present:["She works.","She studies."],past:["She worked.","She studied."],future:["She will work.","She will study."]},
+   mistakes:["She work here. ❌ → She works here. ✅"],related:["her","hers"]},
+  {word:"It",cat:"pronome",def:"Ele/Ela — usado para coisas, animais e ideias.",when:["Para objetos, animais, clima, horas."],structure:"It + verbo (com -s/-es no presente)",
+   aff:["It works.","It rains a lot.","It is big."],neg:["It does not work.","It doesn't rain here."],quest:["Does it work?","Is it big?"],
+   tenses:{present:["It works.","It rains."],past:["It worked.","It rained."],future:["It will work.","It will rain."]},
+   mistakes:["He is a good book. ❌ → It is a good book. ✅"],related:["its"]},
+  {word:"We",cat:"pronome",def:"Nós — usado para falar de um grupo que inclui você.",when:["Para falar de você junto com outras pessoas."],structure:"We + verbo",
+   aff:["We work together.","We study English."],neg:["We do not work together.","We don't study French."],quest:["Do we need this?","Do we start now?"],
+   tenses:{present:["We work.","We study."],past:["We worked.","We studied."],future:["We will work.","We will study."]},
+   mistakes:["Us work here. ❌ → We work here. ✅"],related:["us","our","ours"]},
+  {word:"They",cat:"pronome",def:"Eles/Elas — usado para falar de outras pessoas ou coisas.",when:["Para falar de duas ou mais pessoas, animais ou coisas."],structure:"They + verbo",
+   aff:["They work here.","They like music."],neg:["They do not work here.","They don't like music."],quest:["Do they work here?","Do they like music?"],
+   tenses:{present:["They work.","They study."],past:["They worked.","They studied."],future:["They will work.","They will study."]},
+   mistakes:["They works here. ❌ → They work here. ✅"],related:["them","their","theirs"]}
+]},
+{id:"auxiliaries",name:"Auxiliares",emoji:"🔧",items:[
+  {word:"do",cat:"auxiliar",def:"Auxiliar do presente simples com I, you, we, they.",when:["Perguntas no presente simples com I/you/we/they","Negativas com I/you/we/they"],structure:"Do + sujeito + verbo base? | Sujeito + do not + verbo base",
+   aff:["I work here.","You like pizza.","They play soccer."],neg:["I do not work here.","You don't like pizza.","They don't play soccer."],quest:["Do you work here?","Do they play soccer?","Do we start now?"],
+   tenses:{present:["Do you work?","Do they study?"]},
+   mistakes:["Do he work? ❌ → Does he work? ✅","Do you works? ❌ → Do you work? ✅"],related:["does","don't"]},
+  {word:"does",cat:"auxiliar",def:"Auxiliar do presente simples com he, she, it.",when:["Perguntas no presente simples com he/she/it","Negativas com he/she/it"],structure:"Does + sujeito + verbo base? | Sujeito + does not + verbo base",
+   aff:["He works.","She studies.","It helps."],neg:["He does not work.","She does not study.","It does not help."],quest:["Does he work?","Does she study?","Does it help?"],
+   tenses:{present:["Does he work?","Does she study?"]},
+   mistakes:["Does he works? ❌ → Does he work? ✅","She does not studies. ❌ → She does not study. ✅"],related:["do","doesn't"]},
+  {word:"did",cat:"auxiliar",def:"Auxiliar do passado simples com todos os sujeitos.",when:["Perguntas no passado simples","Negativas no passado simples"],structure:"Did + sujeito + verbo base? | Sujeito + did not + verbo base",
+   aff:["I worked.","She studied.","They played."],neg:["I did not work.","She didn't study.","They didn't play."],quest:["Did you work?","Did she study?","Did they play?"],
+   tenses:{past:["Did you work?","Did she study?"]},
+   mistakes:["Did you worked? ❌ → Did you work? ✅","Did she studied? ❌ → Did she study? ✅"],related:["do","does","didn't"]},
+  {word:"will",cat:"auxiliar",def:"Auxiliar do futuro simples com todos os sujeitos.",when:["Para falar do futuro","Promessas, decisões, previsões"],structure:"Sujeito + will + verbo base | Will + sujeito + verbo base?",
+   aff:["I will work.","She will study.","They will travel."],neg:["I will not work.","She won't study.","They won't travel."],quest:["Will you work?","Will she study?","Will they travel?"],
+   tenses:{future:["I will work.","She will study.","They will travel."]},
+   mistakes:["I will works. ❌ → I will work. ✅","She wills go. ❌ → She will go. ✅"],related:["won't","going to"]},
+  {word:"don't",cat:"auxiliar",def:"Forma contraída de do not.",when:["Negativas no presente simples com I/you/we/they"],structure:"Sujeito + don't + verbo base",
+   aff:["I work.","They play."],neg:["I don't work.","They don't play.","We don't study."],quest:["Don't you work?","Don't they play?"],
+   tenses:{present:["I don't work.","They don't study."]},
+   mistakes:["I don't works. ❌ → I don't work. ✅","He don't like it. ❌ → He doesn't like it. ✅"],related:["do","doesn't"]},
+  {word:"doesn't",cat:"auxiliar",def:"Forma contraída de does not.",when:["Negativas no presente simples com he/she/it"],structure:"Sujeito + doesn't + verbo base",
+   aff:["He works.","She studies."],neg:["He doesn't work.","She doesn't study.","It doesn't help."],quest:["Doesn't he work?","Doesn't she study?"],
+   tenses:{present:["He doesn't work.","She doesn't study."]},
+   mistakes:["He doesn't works. ❌ → He doesn't work. ✅","They doesn't like. ❌ → They don't like. ✅"],related:["does","don't"]},
+  {word:"didn't",cat:"auxiliar",def:"Forma contraída de did not.",when:["Negativas no passado simples com todos os sujeitos"],structure:"Sujeito + didn't + verbo base",
+   aff:["I worked.","She studied."],neg:["I didn't work.","She didn't study.","They didn't play."],quest:["Didn't you work?","Didn't she study?"],
+   tenses:{past:["I didn't work.","She didn't study."]},
+   mistakes:["I didn't worked. ❌ → I didn't work. ✅","She didn't studied. ❌ → She didn't study. ✅"],related:["did","don't","doesn't"]}
+]},
+{id:"tobe",name:"Verbo To Be",emoji:"🔵",items:[
+  {word:"am",cat:"verbo to be",def:"Forma do verbo 'ser/estar' para I no presente.",when:["Dizer quem ou o que você é","Dizer como você está","Dizer onde você está"],structure:"I am + complemento",
+   aff:["I am happy.","I am a student.","I am here."],neg:["I am not happy.","I'm not a student."],quest:["Am I late?","Am I right?"],
+   tenses:{present:["I am happy.","I am here."]},
+   mistakes:["I are happy. ❌ → I am happy. ✅","I am have a car. ❌ → I have a car. ✅"],related:["is","are"],
+   table:{title:"Verbo To Be - Presente",headers:["Sujeito","Afirmativa","Negativa","Pergunta"],
+    rows:[["I","I am","I am not","Am I?"],["You","You are","You are not","Are you?"],["He","He is","He is not","Is he?"],["She","She is","She is not","Is she?"],["It","It is","It is not","Is it?"],["We","We are","We are not","Are we?"],["They","They are","They are not","Are they?"]]}},
+  {word:"is",cat:"verbo to be",def:"Forma do verbo 'ser/estar' para he, she, it no presente.",when:["Descrever alguém ou algo","Dizer localização","Dizer profissão"],structure:"He/She/It + is + complemento",
+   aff:["He is tall.","She is a doctor.","It is cold."],neg:["He is not tall.","She isn't a doctor.","It isn't cold."],quest:["Is he tall?","Is she a doctor?","Is it cold?"],
+   tenses:{present:["He is happy.","She is here.","It is big."]},
+   mistakes:["He is have a car. ❌ → He has a car. ✅","She is work. ❌ → She is working. / She works. ✅"],related:["am","are"]},
+  {word:"are",cat:"verbo to be",def:"Forma do verbo 'ser/estar' para you, we, they no presente.",when:["Descrever pessoas ou coisas (plural)","Falar com alguém (you)"],structure:"You/We/They + are + complemento",
+   aff:["You are smart.","We are friends.","They are here."],neg:["You are not smart.","We aren't friends.","They aren't here."],quest:["Are you smart?","Are we late?","Are they here?"],
+   tenses:{present:["You are happy.","We are ready.","They are here."]},
+   mistakes:["You is happy. ❌ → You are happy. ✅","They is here. ❌ → They are here. ✅"],related:["am","is"]},
+  {word:"was",cat:"verbo to be",def:"Forma do verbo 'ser/estar' no passado para I, he, she, it.",when:["Falar sobre como algo era ou estava no passado"],structure:"I/He/She/It + was + complemento",
+   aff:["I was happy.","He was a student.","She was here.","It was cold."],neg:["I was not happy.","He wasn't a student."],quest:["Was I right?","Was he here?","Was she happy?"],
+   tenses:{past:["I was happy.","He was here.","It was cold."]},
+   mistakes:["I were happy. ❌ → I was happy. ✅","He was work. ❌ → He was working. ✅"],related:["were"],
+   table:{title:"Verbo To Be - Passado",headers:["Sujeito","Afirmativa","Negativa","Pergunta"],
+    rows:[["I","I was","I was not","Was I?"],["You","You were","You were not","Were you?"],["He","He was","He was not","Was he?"],["She","She was","She was not","Was she?"],["It","It was","It was not","Was it?"],["We","We were","We were not","Were we?"],["They","They were","They were not","Were they?"]]}},
+  {word:"were",cat:"verbo to be",def:"Forma do verbo 'ser/estar' no passado para you, we, they.",when:["Falar sobre como pessoas/coisas eram ou estavam no passado"],structure:"You/We/They + were + complemento",
+   aff:["You were right.","We were friends.","They were here."],neg:["You were not right.","We weren't friends.","They weren't here."],quest:["Were you right?","Were we late?","Were they here?"],
+   tenses:{past:["You were happy.","We were here.","They were ready."]},
+   mistakes:["You was happy. ❌ → You were happy. ✅","They was here. ❌ → They were here. ✅"],related:["was"]}
+]},
+{id:"tohave",name:"Verbo To Have",emoji:"🟢",items:[
+  {word:"have",cat:"verbo to have",def:"Ter — usado com I, you, we, they no presente.",when:["Indicar posse","Experiências (present perfect)","Obrigações (have to)"],structure:"I/You/We/They + have + complemento",
+   aff:["I have a car.","You have two brothers.","We have time.","They have a dog."],neg:["I don't have a car.","They don't have time."],quest:["Do you have a car?","Do they have time?"],
+   tenses:{present:["I have a car.","They have time."],past:["I had a car.","They had time."],future:["I will have time.","They will have a car."]},
+   mistakes:["I have a 20 years. ❌ → I am 20 years old. ✅","I no have money. ❌ → I don't have money. ✅"],related:["has","had"]},
+  {word:"has",cat:"verbo to have",def:"Ter — usado com he, she, it no presente.",when:["Indicar posse com terceira pessoa do singular"],structure:"He/She/It + has + complemento",
+   aff:["He has a car.","She has two cats.","It has a big screen."],neg:["He doesn't have a car.","She doesn't have time."],quest:["Does he have a car?","Does she have time?"],
+   tenses:{present:["He has a car.","She has time."]},
+   mistakes:["He have a car. ❌ → He has a car. ✅","Does she has? ❌ → Does she have? ✅"],related:["have","had"]},
+  {word:"had",cat:"verbo to have",def:"Ter — passado de have/has, para todos os sujeitos.",when:["Falar sobre posse no passado","Past perfect"],structure:"Sujeito + had + complemento",
+   aff:["I had a car.","She had time.","They had fun."],neg:["I didn't have a car.","She didn't have time."],quest:["Did you have a car?","Did she have time?"],
+   tenses:{past:["I had a car.","She had time.","We had fun."]},
+   mistakes:["I didn't had. ❌ → I didn't have. ✅"],related:["have","has"]}
+]},
+{id:"prepositions",name:"Preposições",emoji:"📍",items:[
+  {word:"at",cat:"preposição",def:"Em — para pontos específicos: horas, lugares exatos.",when:["Horas: at 5 o'clock","Lugares específicos: at school, at home","Períodos: at night, at the weekend"],structure:"at + ponto específico",
+   aff:["I am at home.","She arrives at 5.","We study at school."],neg:[],quest:[],
+   tenses:{present:["I study at night.","She works at a hospital."],past:["He arrived at 3 PM.","We met at the park."],future:["They will be at home.","I will arrive at noon."]},
+   mistakes:["I am in home. ❌ → I am at home. ✅","at Monday ❌ → on Monday ✅"],related:["in","on"]},
+  {word:"in",cat:"preposição",def:"Em — para períodos maiores, lugares fechados.",when:["Meses: in January","Anos: in 2024","Partes do dia: in the morning","Lugares fechados: in the room"],structure:"in + período/lugar fechado",
+   aff:["I live in Brazil.","She was born in March.","We study in the morning."],neg:[],quest:[],
+   tenses:{present:["I live in a house.","She works in an office."],past:["He lived in London.","They met in 2020."],future:["I will travel in July.","She will be in the office."]},
+   mistakes:["in Monday ❌ → on Monday ✅","in night ❌ → at night ✅"],related:["at","on"]},
+  {word:"on",cat:"preposição",def:"Em — para dias, datas e superfícies.",when:["Dias: on Monday","Datas: on April 2","Superfícies: on the table"],structure:"on + dia/data/superfície",
+   aff:["I study on Monday.","The book is on the table.","She was born on May 5."],neg:[],quest:[],
+   tenses:{present:["I study on Mondays.","She works on Fridays."],past:["We traveled on Tuesday.","He arrived on April 2."],future:["They will meet on Sunday.","I will start on Monday."]},
+   mistakes:["in Monday ❌ → on Monday ✅","on the morning ❌ → in the morning ✅"],related:["at","in"]},
+  {word:"to",cat:"preposição",def:"Para — indica direção, destino, objetivo.",when:["Direção: go to school","Objetivo: I want to study","Destinatário: give to me"],structure:"verbo + to + destino/verbo",
+   aff:["I go to school.","She talks to her mom.","I want to learn."],neg:[],quest:[],
+   tenses:{present:["I go to work.","She listens to music."],past:["I went to the park.","She talked to him."],future:["I will go to London.","She will talk to you."]},
+   mistakes:["I go to home. ❌ → I go home. ✅","I want study. ❌ → I want to study. ✅"],related:["for"]},
+  {word:"for",cat:"preposição",def:"Para/Por — indica finalidade, duração, destinatário.",when:["Finalidade: for you","Duração: for two hours","Motivo: for this reason"],structure:"for + complemento",
+   aff:["This is for you.","I studied for two hours.","She works for a company."],neg:[],quest:[],
+   tenses:{present:["I work for Google.","This gift is for you."],past:["I waited for an hour.","She studied for the test."],future:["I will wait for you.","She will work for them."]},
+   mistakes:["I study for learn. ❌ → I study to learn. ✅"],related:["to"]}
+]},
+{id:"articles",name:"Artigos",emoji:"📄",items:[
+  {word:"a",cat:"artigo",def:"Um/Uma — artigo indefinido antes de consoante.",when:["Falar de algo pela primeira vez","Algo não específico","Antes de som de consoante"],structure:"a + substantivo (som de consoante)",
+   aff:["I have a car.","She is a doctor.","It is a book."],neg:[],quest:[],
+   tenses:{present:["I have a dog.","She is a teacher."],past:["I bought a car.","She was a student."],future:["I will buy a house.","She will be a doctor."]},
+   mistakes:["a apple ❌ → an apple ✅","a hour ❌ → an hour ✅ (som de vogal)","She is teacher. ❌ → She is a teacher. ✅"],related:["an","the"]},
+  {word:"an",cat:"artigo",def:"Um/Uma — artigo indefinido antes de vogal.",when:["Antes de som de vogal (a, e, i, o, u)","Antes de 'h' mudo"],structure:"an + substantivo (som de vogal)",
+   aff:["I have an apple.","She is an engineer.","It takes an hour."],neg:[],quest:[],
+   tenses:{present:["I eat an orange.","She is an artist."],past:["I had an idea.","She was an actress."],future:["I will buy an umbrella."]},
+   mistakes:["an car ❌ → a car ✅","a umbrella ❌ → an umbrella ✅","a honest man ❌ → an honest man ✅"],related:["a","the"]},
+  {word:"the",cat:"artigo",def:"O/A/Os/As — artigo definido.",when:["Algo já mencionado","Algo único (the sun)","Algo específico que ambos conhecem"],structure:"the + substantivo específico",
+   aff:["The car is red.","The sun is bright.","Open the door."],neg:[],quest:[],
+   tenses:{present:["The dog is big.","The students are here."],past:["The movie was good.","The food was delicious."],future:["The party will be fun."]},
+   mistakes:["I like the pizza. (em geral) ❌ → I like pizza. ✅","The Brazil is big. ❌ → Brazil is big. ✅"],related:["a","an"]}
+]},
+{id:"questions",name:"Palavras de Pergunta",emoji:"❓",items:[
+  {word:"What",cat:"palavra de pergunta",def:"O que / Qual — para perguntar sobre coisas, ações.",when:["Perguntar sobre coisas","Perguntar sobre ações","Pedir definição"],structure:"What + auxiliar + sujeito + verbo?",
+   aff:[],neg:[],quest:["What do you do?","What is your name?","What did she say?"],
+   tenses:{present:["What do you want?","What does she do?"],past:["What did you buy?","What happened?"],future:["What will you do?","What will happen?"]},
+   mistakes:["What you want? ❌ → What do you want? ✅"],related:["which"]},
+  {word:"When",cat:"palavra de pergunta",def:"Quando — para perguntar sobre tempo.",when:["Perguntar sobre horário","Perguntar sobre data","Perguntar sobre momento"],structure:"When + auxiliar + sujeito + verbo?",
+   aff:[],neg:[],quest:["When do you study?","When is the test?","When did she arrive?"],
+   tenses:{present:["When do you work?","When does he study?"],past:["When did you arrive?","When was the party?"],future:["When will you come?","When will it start?"]},
+   mistakes:["When you come? ❌ → When do you come? ✅"],related:["what time"]},
+  {word:"Where",cat:"palavra de pergunta",def:"Onde — para perguntar sobre lugar.",when:["Perguntar sobre localização","Perguntar sobre destino"],structure:"Where + auxiliar + sujeito + verbo?",
+   aff:[],neg:[],quest:["Where do you live?","Where is the bank?","Where did he go?"],
+   tenses:{present:["Where do you work?","Where does she live?"],past:["Where did you go?","Where was he?"],future:["Where will you travel?"]},
+   mistakes:["Where you live? ❌ → Where do you live? ✅"],related:["here","there"]},
+  {word:"Who",cat:"palavra de pergunta",def:"Quem — para perguntar sobre pessoas.",when:["Identificar uma pessoa","Perguntar sobre o sujeito"],structure:"Who + verbo? (sujeito) | Who + auxiliar + sujeito + verbo? (objeto)",
+   aff:[],neg:[],quest:["Who is she?","Who called you?","Who do you like?"],
+   tenses:{present:["Who works here?","Who do you know?"],past:["Who called?","Who did you see?"],future:["Who will come?","Who will you invite?"]},
+   mistakes:["Who you are? ❌ → Who are you? ✅"],related:["whom","whose"]},
+  {word:"Why",cat:"palavra de pergunta",def:"Por que — para perguntar sobre motivo.",when:["Pedir explicação","Entender a razão"],structure:"Why + auxiliar + sujeito + verbo?",
+   aff:[],neg:[],quest:["Why do you study?","Why is she sad?","Why did he leave?"],
+   tenses:{present:["Why do you work here?","Why does she cry?"],past:["Why did you go?","Why was he angry?"],future:["Why will you leave?"]},
+   mistakes:["Why you are sad? ❌ → Why are you sad? ✅"],related:["because"]},
+  {word:"How",cat:"palavra de pergunta",def:"Como — para perguntar sobre maneira, condição.",when:["Perguntar sobre maneira","Perguntar sobre estado","Com adjetivos: how old, how much"],structure:"How + auxiliar + sujeito + verbo?",
+   aff:[],neg:[],quest:["How are you?","How do you do this?","How did she get here?"],
+   tenses:{present:["How do you study?","How does it work?"],past:["How did you learn?","How was the trip?"],future:["How will you travel?"]},
+   mistakes:["How you are? ❌ → How are you? ✅"],related:["how much","how many","how old"]}
+]},
+{id:"tenses",name:"Tempos Verbais",emoji:"⏰",items:[
+  {word:"Simple Present",cat:"tempo verbal",def:"Presente simples — ações habituais, fatos, rotinas.",when:["Rotinas: I work every day","Fatos: The sun rises in the east","Hábitos: She drinks coffee"],
+   structure:"Sujeito + verbo (+ s/es para he/she/it)",
+   aff:["I work.","He works.","She studies.","They play."],neg:["I don't work.","He doesn't work.","She doesn't study."],quest:["Do you work?","Does he work?","Does she study?"],
+   tenses:{present:["I work every day.","She studies at night.","They play soccer."]},
+   mistakes:["He work. ❌ → He works. ✅","She don't like. ❌ → She doesn't like. ✅","Does he works? ❌ → Does he work? ✅"],related:["Simple Past","Simple Future"],
+   table:{title:"Simple Present - Todas as pessoas",headers:["Sujeito","Afirmativa","Negativa","Pergunta"],
+    rows:[["I","I work","I don't work","Do I work?"],["You","You work","You don't work","Do you work?"],["He","He works","He doesn't work","Does he work?"],["She","She works","She doesn't work","Does she work?"],["It","It works","It doesn't work","Does it work?"],["We","We work","We don't work","Do we work?"],["They","They work","They don't work","Do they work?"]]}},
+  {word:"Simple Past",cat:"tempo verbal",def:"Passado simples — ações completas no passado.",when:["Ação que terminou: I worked yesterday","Evento passado: She studied last night"],
+   structure:"Sujeito + verbo no passado (regular: +ed | irregular: forma própria)",
+   aff:["I worked.","She studied.","He went.","They played."],neg:["I didn't work.","She didn't study.","He didn't go."],quest:["Did you work?","Did she study?","Did he go?"],
+   tenses:{past:["I worked yesterday.","She studied last night.","They played soccer."]},
+   mistakes:["I didn't worked. ❌ → I didn't work. ✅","Did she studied? ❌ → Did she study? ✅","He goed. ❌ → He went. ✅"],related:["Simple Present","Simple Future"],
+   table:{title:"Simple Past - Todas as pessoas",headers:["Sujeito","Afirmativa","Negativa","Pergunta"],
+    rows:[["I","I worked","I didn't work","Did I work?"],["You","You worked","You didn't work","Did you work?"],["He","He worked","He didn't work","Did he work?"],["She","She worked","She didn't work","Did she work?"],["It","It worked","It didn't work","Did it work?"],["We","We worked","We didn't work","Did we work?"],["They","They worked","They didn't work","Did they work?"]]}},
+  {word:"Simple Future",cat:"tempo verbal",def:"Futuro simples — ações que acontecerão no futuro.",when:["Decisões: I will help you","Previsões: It will rain","Promessas: I will call you"],
+   structure:"Sujeito + will + verbo base",
+   aff:["I will work.","She will study.","They will travel."],neg:["I won't work.","She won't study.","They won't travel."],quest:["Will you work?","Will she study?","Will they travel?"],
+   tenses:{future:["I will work tomorrow.","She will study tonight.","They will travel next week."]},
+   mistakes:["I will works. ❌ → I will work. ✅","She will studies. ❌ → She will study. ✅"],related:["Simple Present","Simple Past"],
+   table:{title:"Simple Future - Todas as pessoas",headers:["Sujeito","Afirmativa","Negativa","Pergunta"],
+    rows:[["I","I will work","I won't work","Will I work?"],["You","You will work","You won't work","Will you work?"],["He","He will work","He won't work","Will he work?"],["She","She will work","She won't work","Will she work?"],["It","It will work","It won't work","Will it work?"],["We","We will work","We won't work","Will we work?"],["They","They will work","They won't work","Will they work?"]]}}
+]}
+],
+comparisons:[
+  {title:"do × does",items:["do","does"],explanation:"Use <b>do</b> com I, you, we, they.<br>Use <b>does</b> com he, she, it.<br><br>Ambos são usados no <b>presente simples</b> para perguntas e negativas.",examples:["Do you like pizza? ✅","Does he like pizza? ✅","Does you like pizza? ❌"]},
+  {title:"don't × doesn't",items:["don't","doesn't"],explanation:"Use <b>don't</b> com I, you, we, they.<br>Use <b>doesn't</b> com he, she, it.<br><br>São as formas negativas do presente simples.",examples:["I don't work. ✅","He doesn't work. ✅","He don't work. ❌"]},
+  {title:"at × in × on",items:["at","in","on"],explanation:"<b>at</b> = ponto específico (at 5 PM, at home)<br><b>in</b> = período maior / lugar fechado (in January, in the room)<br><b>on</b> = dia / data / superfície (on Monday, on the table)",examples:["at night ✅","in the morning ✅","on Monday ✅","in Monday ❌"]},
+  {title:"a × an × the",items:["a","an","the"],explanation:"<b>a</b> = antes de som de consoante (a book)<br><b>an</b> = antes de som de vogal (an apple)<br><b>the</b> = algo específico ou já mencionado (the car)",examples:["a dog ✅","an egg ✅","the sun ✅","a apple ❌"]},
+  {title:"am × is × are",items:["am","is","are"],explanation:"<b>am</b> = apenas com I<br><b>is</b> = com he, she, it<br><b>are</b> = com you, we, they",examples:["I am happy. ✅","He is tall. ✅","They are here. ✅","I is happy. ❌"]},
+  {title:"was × were",items:["was","were"],explanation:"<b>was</b> = passado de am/is (I, he, she, it)<br><b>were</b> = passado de are (you, we, they)",examples:["I was happy. ✅","They were here. ✅","You was right. ❌"]},
+  {title:"have × has × had",items:["have","has","had"],explanation:"<b>have</b> = presente com I, you, we, they<br><b>has</b> = presente com he, she, it<br><b>had</b> = passado com todos",examples:["I have a car. ✅","She has a dog. ✅","We had fun. ✅","He have a car. ❌"]}
+],
+readyQuestions:[
+  {category:"Auxiliares",questions:["Quando utilizo do?","Quando utilizo does?","Quando utilizo don't?","Quando utilizo doesn't?","Quando utilizo did?","Quando utilizo didn't?","Quando utilizo will?"]},
+  {category:"Verbo To Be",questions:["Quando utilizo am?","Quando utilizo is?","Quando utilizo are?","Quando utilizo was?","Quando utilizo were?"]},
+  {category:"Verbo To Have",questions:["Quando utilizo have?","Quando utilizo has?","Quando utilizo had?"]},
+  {category:"Preposições",questions:["Quando utilizo at?","Quando utilizo in?","Quando utilizo on?","Quando utilizo to?","Quando utilizo for?"]},
+  {category:"Artigos",questions:["Quando utilizo a?","Quando utilizo an?","Quando utilizo the?"]},
+  {category:"Perguntas",questions:["Quando utilizo what?","Quando utilizo when?","Quando utilizo where?","Quando utilizo who?","Quando utilizo why?","Quando utilizo how?"]}
+],
+exercises:[
+  // Fill in the blank
+  {type:"fill",q:"She ___ not like coffee.",options:["do","does","did","will"],answer:"does",explanation:"Com she, usamos does no presente simples."},
+  {type:"fill",q:"___ you study yesterday?",options:["Do","Does","Did","Will"],answer:"Did",explanation:"Para perguntas no passado, usamos did."},
+  {type:"fill",q:"They ___ playing soccer now.",options:["am","is","are","was"],answer:"are",explanation:"Com they, usamos are."},
+  {type:"fill",q:"I ___ a student.",options:["am","is","are","was"],answer:"am",explanation:"Com I, usamos am no presente."},
+  {type:"fill",q:"He ___ a new car.",options:["have","has","had","having"],answer:"has",explanation:"Com he, usamos has no presente."},
+  {type:"fill",q:"She works ___ Monday.",options:["at","in","on","to"],answer:"on",explanation:"Usamos on com dias da semana."},
+  {type:"fill",q:"I study ___ night.",options:["at","in","on","to"],answer:"at",explanation:"Usamos at night (exceção)."},
+  {type:"fill",q:"We live ___ Brazil.",options:["at","in","on","to"],answer:"in",explanation:"Usamos in com países."},
+  {type:"fill",q:"I have ___ apple.",options:["a","an","the","--"],answer:"an",explanation:"Usamos an antes de som de vogal."},
+  {type:"fill",q:"___ do you live?",options:["What","When","Where","Who"],answer:"Where",explanation:"Where pergunta sobre lugar."},
+  {type:"fill",q:"She ___ here yesterday.",options:["is","was","were","are"],answer:"was",explanation:"Com she no passado, usamos was."},
+  {type:"fill",q:"They ___ at the party last night.",options:["was","is","were","are"],answer:"were",explanation:"Com they no passado, usamos were."},
+  {type:"fill",q:"I ___ go to the party tomorrow.",options:["will","do","does","am"],answer:"will",explanation:"Para futuro, usamos will."},
+  {type:"fill",q:"He ___ like pizza.",options:["don't","doesn't","isn't","aren't"],answer:"doesn't",explanation:"Com he, usamos doesn't no presente."},
+  {type:"fill",q:"___ she a doctor?",options:["Am","Is","Are","Does"],answer:"Is",explanation:"Com she + to be, usamos is."},
+  {type:"fill",q:"We met ___ 2020.",options:["at","in","on","to"],answer:"in",explanation:"Usamos in com anos."},
+  {type:"fill",q:"I didn't ___ to school.",options:["go","went","going","goes"],answer:"go",explanation:"Após didn't, usamos o verbo base."},
+  {type:"fill",q:"Does she ___ English?",options:["speaks","speak","speaking","spoke"],answer:"speak",explanation:"Após does, usamos o verbo base."},
+  // Fix error
+  {type:"fix",q:"He don't like pizza.",answer:"He doesn't like pizza.",explanation:"Com he, she, it usamos doesn't (não don't)."},
+  {type:"fix",q:"Does he works here?",answer:"Does he work here?",explanation:"Após does, o verbo fica na forma base (sem -s)."},
+  {type:"fix",q:"I didn't went to school.",answer:"I didn't go to school.",explanation:"Após didn't, o verbo fica na forma base."},
+  {type:"fix",q:"She have a car.",answer:"She has a car.",explanation:"Com she, usamos has (não have)."},
+  {type:"fix",q:"They is happy.",answer:"They are happy.",explanation:"Com they, usamos are (não is)."},
+  {type:"fix",q:"I study in Monday.",answer:"I study on Monday.",explanation:"Usamos on com dias da semana."},
+  {type:"fix",q:"I have a umbrella.",answer:"I have an umbrella.",explanation:"Antes de som de vogal, usamos an."},
+  {type:"fix",q:"You was right.",answer:"You were right.",explanation:"Com you, usamos were (não was)."},
+  // Reorder
+  {type:"reorder",words:["does","where","he","work","?"],answer:"Where does he work?",explanation:"Estrutura: Palavra de pergunta + auxiliar + sujeito + verbo."},
+  {type:"reorder",words:["she","English","does","speak","?"],answer:"Does she speak English?",explanation:"Estrutura: Auxiliar + sujeito + verbo + complemento."},
+  {type:"reorder",words:["like","they","don't","pizza","."],answer:"They don't like pizza.",explanation:"Negativa: Sujeito + don't/doesn't + verbo."},
+  {type:"reorder",words:["I","am","student","a","."],answer:"I am a student.",explanation:"Estrutura com to be: Sujeito + verbo to be + complemento."},
+  {type:"reorder",words:["will","you","tomorrow","come","?"],answer:"Will you come tomorrow?",explanation:"Pergunta no futuro: Will + sujeito + verbo?"},
+  {type:"reorder",words:["did","you","what","buy","?"],answer:"What did you buy?",explanation:"Estrutura: Palavra de pergunta + auxiliar + sujeito + verbo."}
+]
+};
+
+// ==================== APP LOGIC ====================
+function startApp(){
+  document.getElementById("authScreen").style.display="none";
+  document.getElementById("appScreen").style.display="block";
+  checkStreak();
+  updateScore();
+  updateStreakBadge();
+  renderStreakBar();
+  renderModules();
+  renderQuestions();
+  renderCompare();
+  renderGameModes();
+  renderReview();
+}
+
+function updateScore(){
+  document.getElementById("totalScore").textContent="⭐ "+(userData.stats.score||0);
+}
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page"+name).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.querySelector(`[data-page="${name}"]`).classList.add("active");
+  if(name==="Review")renderReview();
+}
+
+// ==================== LEARN ====================
+function renderModules(){
+  const g=document.getElementById("moduleGrid");
+  g.innerHTML=DB.modules.map(m=>{
+    const total=m.items.length;
+    const done=m.items.filter(i=>(userData.progress||{})[i.word]).length;    const pct=total?Math.round(done/total*100):0;
+    return`<div class="module-card" onclick="openModule('${m.id}')">
+      <span class="emoji">${m.emoji}</span><h3>${m.name}</h3>
+      <p>${total} itens</p><div class="progress-bar" style="width:${pct}%"></div></div>`;
+  }).join("");
+}
+
+function openModule(id){
+  const m=DB.modules.find(x=>x.id===id);
+  if(!m)return;
+  document.getElementById("moduleGrid").classList.add("hidden");
+  const area=document.getElementById("topicListArea");
+  area.classList.remove("hidden");
+  document.getElementById("moduleTitle").textContent=m.emoji+" "+m.name;
+  document.getElementById("topicList").innerHTML=m.items.map(i=>{
+    const seen=(userData.progress||{})[i.word]?"✅ ":"";
+    return`<div class="topic-item" onclick="openDetail('${m.id}','${i.word}')">
+      <div><h4>${seen}${i.word}</h4><p>${i.cat}</p></div><span class="arrow">→</span></div>`;
+  }).join("");
+}
+
+function showModules(){
+  document.getElementById("moduleGrid").classList.remove("hidden");
+  document.getElementById("topicListArea").classList.add("hidden");
+  renderModules();
+}
+
+// ==================== DETAIL ====================
+function findItem(word){
+  for(const m of DB.modules)for(const i of m.items)if(i.word===word)return i;
+  return null;
+}
+
+function openDetail(modId,word){
+  const item=findItem(word);
+  if(!item)return;
+  userData.progress=userData.progress||{};
+  userData.progress[word]=true;
+  saveItemProgress(word);
+  const dv=document.getElementById("detailView");
+  dv.style.display="block";
+  document.getElementById("detailTitle").textContent=item.word;
+  let html=`<h2>${item.word}</h2><span class="badge">${item.cat}</span>`;
+  html+=`<div class="section-title">O que é</div><div class="info-box"><p>${item.def}</p></div>`;
+  if(item.when&&item.when.length){
+    html+=`<div class="section-title">Quando usar</div><div class="info-box"><p>${item.when.join("<br>")}</p></div>`;
+  }
+  if(item.structure){
+    html+=`<div class="section-title">Estrutura</div><div class="info-box"><p style="font-family:monospace;font-size:15px">${item.structure}</p></div>`;
+  }
+  if(item.aff&&item.aff.length){
+    html+=`<div class="section-title">Afirmativa</div><ul class="example-list">${item.aff.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+  }
+  if(item.neg&&item.neg.length){
+    html+=`<div class="section-title">Negativa</div><ul class="example-list">${item.neg.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+  }
+  if(item.quest&&item.quest.length){
+    html+=`<div class="section-title">Interrogativa</div><ul class="example-list">${item.quest.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+  }
+  if(item.table){
+    html+=`<div class="section-title">${item.table.title}</div>`;
+    html+=`<div style="overflow-x:auto"><table class="grammar-table"><tr>${item.table.headers.map(h=>`<th>${h}</th>`).join("")}</tr>`;
+    html+=item.table.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")+"</table></div>";
+  }
+  if(item.tenses){
+    const labels={present:"Presente",past:"Passado",future:"Futuro"};
+    for(const[k,v]of Object.entries(item.tenses)){
+      html+=`<div class="section-title">Exemplos - ${labels[k]||k}</div><ul class="example-list">${v.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+    }
+  }
+  if(item.mistakes&&item.mistakes.length){
+    html+=`<div class="section-title">Erros Comuns</div><ul class="example-list">${item.mistakes.map(e=>{
+      const isWrong=e.includes("❌");
+      return`<li class="${isWrong&&!e.includes("✅")?"wrong":""}">${e}</li>`;
+    }).join("")}</ul>`;
+  }
+  if(item.related&&item.related.length){
+    html+=`<div class="section-title">Palavras Relacionadas</div><div class="info-box"><p>${item.related.join(", ")}</p></div>`;
+  }
+  document.getElementById("detailContent").innerHTML=html;
+}
+
+function closeDetail(){document.getElementById("detailView").style.display="none"}
+
+// ==================== SEARCH ====================
+function handleSearch(){
+  const q=document.getElementById("searchInput").value.toLowerCase().trim();
+  const res=document.getElementById("searchResults");
+  if(!q){res.innerHTML="";return}
+  let results=[];
+  for(const m of DB.modules)for(const i of m.items){
+    const text=(i.word+" "+i.def+" "+i.cat+" "+(i.when||[]).join(" ")).toLowerCase();
+    if(text.includes(q))results.push({item:i,modId:m.id});
+  }
+  if(!results.length){res.innerHTML=`<div style="text-align:center;color:var(--text2);padding:40px">Nenhum resultado para "${q}"</div>`;return}
+  res.innerHTML=results.map(r=>`<div class="topic-item" onclick="openDetail('${r.modId}','${r.item.word}')">
+    <div><h4>${r.item.word}</h4><p>${r.item.cat} — ${r.item.def.substring(0,60)}...</p></div><span class="arrow">→</span></div>`).join("");
+}
+
+// ==================== QUESTIONS ====================
+function renderQuestions(){
+  const c=document.getElementById("questionsContainer");
+  c.innerHTML=DB.readyQuestions.map(cat=>{
+    return`<div class="question-category"><h3>${cat.category}</h3><div class="question-list">
+      ${cat.questions.map(q=>{
+        const word=q.match(/utilizo\s+(\w+)|usar\s+o\s+(.+)/i);
+        let w="";
+        if(word){w=word[1]||word[2]||""}
+        w=w.replace("?","").trim();
+        // find the item
+        let modId="",itemWord="";
+        for(const m of DB.modules)for(const i of m.items){
+          if(i.word.toLowerCase()===w.toLowerCase()){modId=m.id;itemWord=i.word;break}
+        }
+        if(itemWord){
+          return`<button class="question-chip" onclick="openDetail('${modId}','${itemWord}')">${q}</button>`;
+        }
+        return`<button class="question-chip">${q}</button>`;
+      }).join("")}</div></div>`;
+  }).join("");
+}
+
+// ==================== COMPARE ====================
+function renderCompare(){
+  const c=document.getElementById("compareList");
+  c.innerHTML=DB.comparisons.map((comp,i)=>`<div class="compare-card" onclick="openCompare(${i})">
+    <h4>${comp.title}</h4><p>Toque para ver a diferença</p></div>`).join("");
+}
+
+function openCompare(idx){
+  const comp=DB.comparisons[idx];
+  const dv=document.getElementById("detailView");
+  dv.style.display="block";
+  document.getElementById("detailTitle").textContent=comp.title;
+  let html=`<h2>${comp.title}</h2>`;
+  html+=`<div class="section-title">Diferença</div><div class="info-box"><p>${comp.explanation}</p></div>`;
+  html+=`<div class="section-title">Exemplos</div><ul class="example-list">${comp.examples.map(e=>{
+    const cls=e.includes("❌")?"wrong":e.includes("✅")?"correct":"";
+    return`<li class="${cls}">${e}</li>`;
+  }).join("")}</ul>`;
+  // links to items
+  html+=`<div class="section-title">Fichas Completas</div><div style="display:flex;gap:8px;flex-wrap:wrap">`;
+  for(const w of comp.items){
+    let modId="";
+    for(const m of DB.modules)for(const i of m.items)if(i.word.toLowerCase()===w.toLowerCase()){modId=m.id;break}
+    if(modId)html+=`<button class="question-chip" onclick="closeDetail();setTimeout(()=>openDetail('${modId}','${findItem('${w}')?w:w}'),100)">Ver: ${w}</button>`;
+  }
+  html+=`</div>`;
+  document.getElementById("detailContent").innerHTML=html;
+}
+
+// ==================== GAME ====================
+const gameModes=[
+  {id:"fill",name:"Completar Frase",emoji:"✏️"},
+  {id:"fix",name:"Corrigir Erro",emoji:"🔍"},
+  {id:"reorder",name:"Organizar Palavras",emoji:"🔀"},
+  {id:"mix",name:"Desafio Mix",emoji:"🎯"}
+];
+
+function renderGameModes(){
+  document.getElementById("gameModes").innerHTML=gameModes.map(m=>
+    `<div class="game-mode-card" onclick="startGame('${m.id}')"><span class="emoji">${m.emoji}</span><h4>${m.name}</h4></div>`
+  ).join("");
+}
+
+let gameState={mode:"",questions:[],current:0,score:0,answered:false};
+
+function startGame(mode){
+  document.getElementById("gameModes").style.display="none";
+  const area=document.getElementById("gameArea");area.style.display="block";
+  let pool=[];
+  if(mode==="fill")pool=DB.exercises.filter(e=>e.type==="fill");
+  else if(mode==="fix")pool=DB.exercises.filter(e=>e.type==="fix");
+  else if(mode==="reorder")pool=DB.exercises.filter(e=>e.type==="reorder");
+  else pool=[...DB.exercises];
+  // shuffle
+  pool=pool.sort(()=>Math.random()-0.5).slice(0,10);
+  gameState={mode,questions:pool,current:0,score:0,answered:false};
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const area=document.getElementById("gameArea");
+  const{questions,current,score}=gameState;
+  if(current>=questions.length){
+    // finished
+    const pct=Math.round(score/questions.length*100);
+    const emoji=pct>=80?"🎉":pct>=50?"👍":"💪";
+    area.innerHTML=`<div class="game-result"><span class="big-emoji">${emoji}</span>
+      <h2>Resultado: ${score}/${questions.length}</h2><p>${pct}% de acerto</p>
+      <button class="next-btn" onclick="endGame()">Voltar</button></div>`;
+    userData.stats.score=(userData.stats.score||0)+score;
+    updateScore();updateStreakBadge();saveStats();
+    return;
+  }
+  const q=questions[current];
+  let html=`<div class="game-header"><span class="q-counter">Questão ${current+1}/${questions.length}</span><span class="game-score">⭐ ${score}</span></div>`;
+  if(q.type==="fill"){
+    html+=`<div class="game-question"><h3>Complete a frase:</h3><p>${q.q.replace("___",'<span class="highlight">___</span>')}</p></div>`;
+    html+=`<div class="options-grid">${q.options.map(o=>`<button class="option-btn" onclick="answerFill(this,'${o.replace(/'/g,"\\'")}','${q.answer.replace(/'/g,"\\'")}')">${o}</button>`).join("")}</div>`;
+    html+=`<div id="feedback"></div>`;
+  }else if(q.type==="fix"){
+    html+=`<div class="game-question"><h3>Corrija o erro:</h3><p style="font-size:18px;color:var(--orange)">${q.q}</p></div>`;
+    html+=`<div class="options-grid">`;
+    // generate options: correct answer + 2 distractors
+    let opts=[q.answer];
+    // simple distractors
+    const words=q.q.split(" ");
+    let d1=q.q; // keep wrong
+    let d2=q.answer.split(" ").reverse().join(" ");
+    if(d2===q.answer)d2=q.answer.replace(".","")+".";
+    opts.push(d1,d2);
+    opts=[...new Set(opts)].sort(()=>Math.random()-0.5);
+    html+=opts.map(o=>`<button class="option-btn" onclick="answerFix(this,'${o.replace(/'/g,"\\'")}','${q.answer.replace(/'/g,"\\'")}')">${o}</button>`).join("");
+    html+=`</div><div id="feedback"></div>`;
+  }else if(q.type==="reorder"){
+    html+=`<div class="game-question"><h3>Organize as palavras:</h3></div>`;
+    html+=`<div class="reorder-area" id="answerArea"></div>`;
+    html+=`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px" id="wordBank">`;
+    const shuffled=[...q.words].sort(()=>Math.random()-0.5);
+    html+=shuffled.map((w,i)=>`<button class="word-chip" id="wc${i}" data-word="${w}" onclick="toggleWord(this)">${w}</button>`).join("");
+    html+=`</div>`;
+    html+=`<button class="confirm-btn" onclick="checkReorder()">Confirmar</button>`;
+    html+=`<div id="feedback"></div>`;
+  }
+  area.innerHTML=html;
+}
+
+function answerFill(btn,selected,correct){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  const q=gameState.questions[gameState.current];
+  const isCorrect=selected===correct;
+  document.querySelectorAll(".option-btn").forEach(b=>{b.classList.add("disabled");if(b.textContent===correct)b.classList.add("correct")});
+  if(!isCorrect)btn.classList.add("wrong");
+  if(isCorrect)gameState.score++;
+  else addError(q);
+  showFeedback(isCorrect,q.explanation);
+}
+
+function answerFix(btn,selected,correct){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  const q=gameState.questions[gameState.current];
+  const isCorrect=selected===correct;
+  document.querySelectorAll(".option-btn").forEach(b=>{b.classList.add("disabled");if(b.textContent===correct)b.classList.add("correct")});
+  if(!isCorrect)btn.classList.add("wrong");
+  if(isCorrect)gameState.score++;
+  else addError(q);
+  showFeedback(isCorrect,q.explanation);
+}
+
+let reorderAnswer=[];
+function toggleWord(chip){
+  if(gameState.answered)return;
+  const word=chip.dataset.word;
+  const area=document.getElementById("answerArea");
+  if(chip.classList.contains("in-answer")){
+    chip.classList.remove("in-answer");
+    reorderAnswer=reorderAnswer.filter(w=>w!==word);
+  }else{
+    chip.classList.add("in-answer");
+    reorderAnswer.push(word);
+  }
+  area.innerHTML=reorderAnswer.map(w=>`<span style="color:var(--accent2);font-size:16px;font-weight:600">${w} </span>`).join("");
+}
+
+function checkReorder(){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  const q=gameState.questions[gameState.current];
+  const userAnswer=reorderAnswer.join(" ");
+  const isCorrect=userAnswer===q.answer;
+  if(isCorrect)gameState.score++;
+  else addError(q);
+  showFeedback(isCorrect,q.explanation+(isCorrect?"":`<br><br>Resposta correta: <b>${q.answer}</b>`));
+  reorderAnswer=[];
+}
+
+function showFeedback(isCorrect,explanation){
+  const fb=document.getElementById("feedback");
+  fb.innerHTML=`<div class="game-feedback ${isCorrect?"correct-fb":"wrong-fb"}">
+    <b>${isCorrect?"✅ Correto!":"❌ Incorreto"}</b><br>${explanation}</div>
+    <button class="next-btn" onclick="nextQuestion()">Próxima →</button>`;
+}
+
+function nextQuestion(){
+  gameState.current++;
+  gameState.answered=false;
+  renderQuestion();
+}
+
+function endGame(){
+  document.getElementById("gameModes").style.display="grid";
+  document.getElementById("gameArea").style.display="none";
+}
+
+function addError(q){
+  const errorObj={q:q.q||q.words?.join(" "),answer:q.answer,explanation:q.explanation||"",time:Date.now()};
+  const key=Date.now().toString();
+  userData.errors=userData.errors||{};
+  userData.errors[key]=errorObj;
+  saveError(errorObj);
+}
+
+// ==================== REVIEW ====================
+function renderReview(){
+  const c=document.getElementById("reviewContainer");
+  const errObj=userData.errors||{};
+  const errKeys=Object.keys(errObj).sort((a,b)=>b-a);
+  if(!errKeys.length){
+    c.innerHTML=`<div class="review-empty"><span class="big-emoji">🎉</span><h3>Nenhum erro ainda!</h3><p>Jogue para começar a revisar.</p></div>`;
+    return;
+  }
+  let html=`<p style="color:var(--text2);margin-bottom:16px">${errKeys.length} erro(s) registrado(s)</p>`;
+  html+=errKeys.slice(0,20).map(k=>{const e=errObj[k];return`<div class="review-item">
+    <h4>${e.q}</h4>
+    <p class="correct-answer">Resposta: ${e.answer}</p>
+    <p>${e.explanation||""}</p></div>`}).join("");
+  html+=`<button class="clear-btn" onclick="clearErrors()">Limpar histórico</button>`;
+  c.innerHTML=html;
+}
+
+function clearErrors(){
+  userData.errors={};clearAllErrors();renderReview();
+}
+
+// Enter key on auth
+document.getElementById("passInput").addEventListener("keyup",e=>{if(e.key==="Enter")handleAuth()});
+</script>
+</body>
+</html>
